@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Monster Calls - Interactive Study Guide</title>
+    <style>
+        /* * DESIGN SYSTEM & ACCESSIBILITY 
+         * Priority: High Readability (WCAG AAA), Cognitive Load Reduction 
+         */
+        :root {
+            --bg-color: #fdfbf7; /* Warm off-white for reduced eye strain */
+            --text-color: #2d2d2d; /* Soft black */
+            --accent-green: #2e5c38; /* Yew Tree Green */
+            --accent-dark: #1a1a1a;
+            --highlight: #e8f5e9;
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --font-heading: 'Georgia', serif;
+            --spacing-unit: 1.5rem;
+            --radius: 12px;
+        }
+
+        /* Dark Mode Toggle Support */
+        body.dark-mode {
+            --bg-color: #1a1a1a;
+            --text-color: #e0e0e0;
+            --accent-green: #81c784;
+            --highlight: #2c3e2e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.8; /* Increased line height for readability */
+            font-size: 18px; /* Larger base font size for 8th grade/learning support */
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* LAYOUT UTILITIES */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-unit);
+        }
+
+        section {
+            padding: 4rem 0;
+            border-bottom: 2px solid rgba(0,0,0,0.05);
+        }
+
+        /* HEADER & HERO */
+        header {
+            background: var(--accent-dark);
+            color: white;
+            padding: 2rem 0;
+            position: relative;
+        }
+
+        .hero-content {
+            text-align: center;
+        }
+
+        h1 {
+            font-family: var(--font-heading);
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* NAVIGATION - Sticky for easy access */
+        nav {
+            background: var(--accent-green);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 0.5rem 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        nav ul {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        nav a:hover, nav a:focus {
+            background: rgba(255,255,255,0.2);
+            outline: 2px solid white;
+        }
+
+        /* COMPONENT: CHARACTER CARDS */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: white;
+            border: 2px solid var(--accent-green);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: 0 4px 0 rgba(46, 92, 56, 0.2); /* Solid shadow for tactile feel */
+            transition: transform 0.2s;
+        }
+
+        body.dark-mode .card {
+            background: #2d2d2d;
+            border-color: #81c784;
+        }
+
+        .card h3 {
+            color: var(--accent-green);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        /* COMPONENT: INTERACTIVE TABS (THE TALES) */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 2px solid var(--accent-green);
+            color: var(--text-color);
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: var(--radius);
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: var(--highlight);
+            padding: 2rem;
+            border-radius: var(--radius);
+            border-left: 6px solid var(--accent-green);
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .story-moral {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: rgba(255,255,255,0.6);
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        
+        body.dark-mode .story-moral {
+            background: rgba(0,0,0,0.3);
+        }
+
+        /* COMPONENT: CHECK FOR UNDERSTANDING (Quiz) */
+        .quiz-container {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 2rem;
+            border-radius: var(--radius);
+        }
+        
+        body.dark-mode .quiz-container {
+            background: #2d2d2d;
+            border-color: #444;
+        }
+
+        .question {
+            margin-bottom: 1.5rem;
+        }
+
+        .options label {
+            display: block;
+            margin: 0.5rem 0;
+            padding: 1rem;
+            background: #f4f4f4;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        body.dark-mode .options label {
+            background: #3d3d3d;
+        }
+
+        .options input {
+            margin-right: 10px;
+        }
+
+        .options label:hover {
+            border-color: var(--accent-green);
+        }
+        
+        .feedback {
+            margin-top: 1rem;
+            font-weight: bold;
+            padding: 1rem;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .correct { background: #d4edda; color: #155724; }
+        .incorrect { background: #f8d7da; color: #721c24; }
+
+        /* ACCESSORY ELEMENTS */
+        .theme-toggle {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: 1px solid white;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .time-marker {
+            display: inline-block;
+            background: #000;
+            color: #ff0000;
+            font-family: 'Courier New', monospace;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .tabs { flex-direction: column; }
+            .tab-btn { width: 100%; text-align: left; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container hero-content">
+            <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Dark Mode">Contrast Mode</button>
+            <h1>A MONSTER CALLS</h1>
+            <p class="subtitle">By Patrick Ness • Inspired by Siobhan Dowd</p>
+            <div style="margin-top: 1rem; font-style: italic;">
+                "Stories are the wildest things of all."
+            </div>
+        </div>
+    </header>
+
+    <nav>
+        <div class="container">
+            <ul role="menubar">
+                <li><a href="#characters" role="menuitem">Characters</a></li>
+                <li><a href="#stories" role="menuitem">The 4 Tales</a></li>
+                <li><a href="#themes" role="menuitem">Themes</a></li>
+                <li><a href="#quiz" role="menuitem">Check Your Knowledge</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        
+        <section id="intro">
+            <h2>About This Guide</h2>
+            <p>
+                Welcome, students. This guide helps unpack the difficult emotions and stories in <em>A Monster Calls</em>. 
+                The story follows 13-year-old <strong>Conor O'Malley</strong>, who is dealing with his mother's serious illness. 
+                At exactly <span class="time-marker">12:07</span>, a monster comes walking. 
+                Use this site to explore the characters and understand the meaning behind the Monster's stories.
+            </p>
+        </section>
+
+        <section id="characters">
+            <h2>Main Characters</h2>
+            <p>Understanding who is who in the story.</p>
+            
+            <div class="card-grid">
+                <article class="card">
+                    <h3>Conor O'Malley</h3>
+                    <p><strong>Role:</strong> Protagonist (The Main Character)</p>
+                    <p><strong>Traits:</strong> Angry, lonely, guilty, protective.</p>
+                    <p><strong>Conflict:</strong> He is terrified of a recurring nightmare and wants his mother's pain to end, but feels guilty for thinking that.</p>
+                </article>
+
+                <article class="card">
+                    <h3>The Monster</h3>
+                    <p><strong>Role:</strong> Guide / Truth-teller</p>
+                    <p><strong>Form:</strong> A giant Yew Tree from the graveyard.</p>
+                    <p><strong>Purpose:</strong> It comes to tell Conor three stories and to hear Conor's "truth" (the fourth story).</p>
+                </article>
+
+                <article class="card">
+                    <h3>Mum</h3>
+                    <p><strong>Role:</strong> Conor's Mother</p>
+                    <p><strong>Situation:</strong> She is very sick with cancer. She tries to protect Conor by staying positive, even when treatments fail.</p>
+                </article>
+
+                <article class="card">
+                    <h3>Grandma</h3>
+                    <p><strong>Role:</strong> Antagonist (at first)</p>
+                    <p><strong>Traits:</strong> Strict, tidy, controlling.</p>
+                    <p><strong>Relationship:</strong> She and Conor clash, but they share a common grief: they are both losing the person they love most.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="stories">
+            <h2>The Monster's Tales</h2>
+            <p>Click the buttons below to explore the meaning of each story the Monster tells.</p>
+            <br>
+
+            <div class="tabs" role="tablist">
+                <button class="tab-btn active" onclick="openTab(event, 'tale1')" role="tab" aria-selected="true">The First Tale</button>
+                <button class="tab-btn" onclick="openTab(event, 'tale2')" role="tab" aria-selected="false">The Second Tale</button>
+                <button class="tab-btn" onclick="openTab(event, 'tale3')" role="tab" aria-selected="false">The Third Tale</button>
+                <button class="tab-btn" onclick="openTab(event, 'tale4')" role="tab" aria-selected="false">The Fourth Tale (The Truth)</button>
+            </div>
+
+            <div id="tale1" class="tab-content active" role="tabpanel">
+                <h3>1. The Prince & The Queen</h3>
+                <p><strong>Plot:</strong> An old Queen is believed to be a witch. A young Prince murders his lover to frame the Queen, so the people will overthrow her. The Monster saves the Queen.</p>
+                <div class="story-moral">
+                    <p><strong>Meaning:</strong> There is not always a "Good Guy" and a "Bad Guy." People are complicated. The Queen was a witch, but she didn't kill the girl. The Prince was charming, but he was a murderer.</p>
+                </div>
+            </div>
+
+            <div id="tale2" class="tab-content" role="tabpanel">
+                <h3>2. The Apothecary & The Parson</h3>
+                <p><strong>Plot:</strong> An Apothecary (healer) wants the Yew Tree for medicine. A Parson (priest) refuses him. When the Parson's daughters get sick, he begs the Apothecary for help, promising to give up his beliefs. The Apothecary refuses. The Monster destroys the Parson's house.</p>
+                <div class="story-moral">
+                    <p><strong>Meaning:</strong> Actions have consequences. The Parson was a hypocrite—he only valued the Apothecary's skills when he needed them personally. Belief is half the cure.</p>
+                </div>
+            </div>
+
+            <div id="tale3" class="tab-content" role="tabpanel">
+                <h3>3. The Invisible Man</h3>
+                <p><strong>Plot:</strong> A man is invisible because people refuse to look at him. He calls for a monster to help him be seen. The Monster attacks the main bully (Harry) at school.</p>
+                <div class="story-moral">
+                    <p><strong>Meaning:</strong> Being ignored (invisible) is sometimes more painful than being bullied. However, being "seen" for violence is not a true solution.</p>
+                </div>
+            </div>
+
+            <div id="tale4" class="tab-content" role="tabpanel">
+                <h3>4. The Truth (Conor's Nightmare)</h3>
+                <p><strong>Plot:</strong> In his nightmare, Conor holds his mother's hand as she hangs over a cliff. He lets her go.</p>
+                <div class="story-moral">
+                    <p><strong>The Truth:</strong> Conor didn't let go because he didn't love her. He let go because the waiting for her to die was too painful. He wanted the pain to end. This is a human feeling, and the Monster teaches him to forgive himself for it.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="themes">
+            <h2>Key Themes</h2>
+            <div style="background: white; padding: 2rem; border-radius: 12px; border: 1px solid #ddd;">
+                <ul style="list-style: none; padding-left: 0;">
+                    <li style="margin-bottom: 1.5rem;">
+                        <strong style="color: var(--accent-green); font-size: 1.2rem;">Grief and Denial</strong><br>
+                        Conor refuses to accept his mother is dying. He summons the monster because he needs someone to force him to face the truth.
+                    </li>
+                    <li style="margin-bottom: 1.5rem;">
+                        <strong style="color: var(--accent-green); font-size: 1.2rem;">Complexity of Humans</strong><br>
+                        The stories show that humans are somewhere in between "good" and "bad." You can love someone and still want their suffering (and yours) to end.
+                    </li>
+                    <li style="margin-bottom: 1.5rem;">
+                        <strong style="color: var(--accent-green); font-size: 1.2rem;">The Power of Stories</strong><br>
+                        Stories are "wild creatures." They help us understand difficult truths that are too hard to say directly.
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="quiz">
+            <h2>Check Your Understanding</h2>
+            <div class="quiz-container">
+                
+                <div class="question" id="q1">
+                    <p><strong>1. What time does the Monster always appear?</strong></p>
+                    <div class="options">
+                        <label><input type="radio" name="q1" value="incorrect"> Midnight exactly (12:00)</label>
+                        <label><input type="radio" name="q1" value="correct"> 12:07</label>
+                        <label><input type="radio" name="q1" value="incorrect"> 3:00 AM</label>
+                    </div>
+                    <div class="feedback" id="f1"></div>
+                </div>
+
+                <div class="question" id="q2">
+                    <p><strong>2. Why did the Monster destroy the Parson's house in the Second Tale?</strong></p>
+                    <div class="options">
+                        <label><input type="radio" name="q2" value="incorrect"> Because the Parson was a murderer.</label>
+                        <label><input type="radio" name="q2" value="correct"> Because the Parson was a hypocrite who gave up his beliefs when it suited him.</label>
+                        <label><input type="radio" name="q2" value="incorrect"> The Monster made a mistake.</label>
+                    </div>
+                    <div class="feedback" id="f2"></div>
+                </div>
+
+                <button onclick="checkQuiz()" style="background: var(--accent-green); color: white; border: none; padding: 1rem 2rem; font-size: 1rem; border-radius: 8px; cursor: pointer;">Submit Answers</button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Created for Learning Support • Based on <em>A Monster Calls</em> by Patrick Ness</p>
+        <p><a href="#" style="color: var(--text-color);">Back to Top</a></p>
+    </footer>
+
+    <script>
+        // TAB LOGIC
+        function openTab(evt, taleName) {
+            var i, tabcontent, tablinks;
+            
+            // Hide all tab content
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+                tabcontent[i].classList.remove("active");
+            }
+
+            // Remove active class from all buttons
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+                tablinks[i].setAttribute("aria-selected", "false");
+            }
+
+            // Show current tab and add active class
+            document.getElementById(taleName).style.display = "block";
+            document.getElementById(taleName).classList.add("active");
+            evt.currentTarget.className += " active";
+            evt.currentTarget.setAttribute("aria-selected", "true");
+        }
+
+        // QUIZ LOGIC
+        function checkQuiz() {
+            // Question 1
+            let q1Radios = document.getElementsByName('q1');
+            let f1 = document.getElementById('f1');
+            let q1Val = "";
+            for(let radio of q1Radios) if(radio.checked) q1Val = radio.value;
+
+            if(q1Val === "correct") {
+                f1.textContent = "Correct! 12:07 is the specific time.";
+                f1.className = "feedback correct";
+                f1.style.display = "block";
+            } else if (q1Val === "incorrect") {
+                f1.textContent = "Try again. Check the introduction section.";
+                f1.className = "feedback incorrect";
+                f1.style.display = "block";
+            }
+
+            // Question 2
+            let q2Radios = document.getElementsByName('q2');
+            let f2 = document.getElementById('f2');
+            let q2Val = "";
+            for(let radio of q2Radios) if(radio.checked) q2Val = radio.value;
+
+            if(q2Val === "correct") {
+                f2.textContent = "Correct! The Monster hates hypocrisy (saying one thing but doing another).";
+                f2.className = "feedback correct";
+                f2.style.display = "block";
+            } else if (q2Val === "incorrect") {
+                f2.textContent = "Not quite. Think about what the Parson was willing to give up.";
+                f2.className = "feedback incorrect";
+                f2.style.display = "block";
+            }
+        }
+
+        // THEME TOGGLE
+        function toggleTheme() {
+            document.body.classList.toggle("dark-mode");
+            let btn = document.querySelector(".theme-toggle");
+            if(document.body.classList.contains("dark-mode")) {
+                btn.textContent = "Light Mode";
+            } else {
+                btn.textContent = "Contrast Mode";
+            }
+        }
+    </script>
+</body>
+</html>
